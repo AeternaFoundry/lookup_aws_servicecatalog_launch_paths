@@ -6,13 +6,25 @@ Required:
 Optional:
     - accept_language
     - region
+    - timeouts (block):
+        - read (optional)
 EOT
 
   type = map(object({
     product_id      = string
     accept_language = optional(string)
     region          = optional(string)
+    timeouts = optional(object({
+      read = optional(string)
+    }))
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.servicecatalog_launch_paths_lookup : (
+        v.accept_language == null || (contains(["en", "jp", "zh"], v.accept_language))
+      )
+    ])
+    error_message = "must be one of: \"en\", \"jp\", \"zh\""
+  }
 }
 
